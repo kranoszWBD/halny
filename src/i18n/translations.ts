@@ -436,31 +436,37 @@ export function getTranslations(lang: Lang) {
   return translations[lang];
 }
 
+export function withBase(path: string): string {
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  return `${base}${cleanPath}`;
+}
+
 export function getLocalizedPath(lang: Lang, key: 'home' | 'apartments' | 'gallery' | 'contact'): string {
   if (lang === 'en') {
     switch (key) {
       case 'home':
-        return '/en/';
+        return withBase('/en/');
       case 'apartments':
-        return '/en/apartments/';
+        return withBase('/en/apartments/');
       case 'gallery':
-        return '/en/gallery/';
+        return withBase('/en/gallery/');
       case 'contact':
-        return '/en/contact/';
+        return withBase('/en/contact/');
     }
   }
   switch (key) {
     case 'home':
-      return '/';
+      return withBase('/');
     case 'apartments':
-      return '/apartamenty/';
+      return withBase('/apartamenty/');
     case 'gallery':
-      return '/galeria/';
+      return withBase('/galeria/');
     case 'contact':
-      return '/kontakt/';
+      return withBase('/kontakt/');
   }
 }
 
 export function getApartmentPath(lang: Lang, slug: string): string {
-  return lang === 'en' ? `/en/apartments/${slug}/` : `/apartamenty/${slug}/`;
+  return lang === 'en' ? withBase(`/en/apartments/${slug}/`) : withBase(`/apartamenty/${slug}/`);
 }

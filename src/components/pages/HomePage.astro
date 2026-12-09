@@ -5,7 +5,7 @@ import ApartmentsShowcase from '../ApartmentsShowcase.astro';
 import VideoSection from '../VideoSection.astro';
 import LocationMap from '../LocationMap.astro';
 import { amenities, attractions, reviews } from '../../data/hotel';
-import { getLocalizedPath, getTranslations, type Lang } from '../../i18n/translations';
+import { getLocalizedPath, getTranslations, withBase, type Lang } from '../../i18n/translations';
 
 interface Props {
   lang: Lang;
@@ -35,7 +35,7 @@ const apartmentsUrl = getLocalizedPath(lang, 'apartments');
       poster="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1600&q=80"
       class="absolute inset-0 h-full w-full object-cover"
     >
-      <source src="/video/hero.mp4" type="video/mp4" />
+      <source src={withBase('/video/hero.mp4')} type="video/mp4" />
     </video>
     <div class="absolute inset-0 bg-gradient-to-b from-primary-dark/70 via-primary-dark/55 to-primary-dark/85"></div>
 
@@ -149,7 +149,7 @@ const apartmentsUrl = getLocalizedPath(lang, 'apartments');
               </div>
               <div class="flex flex-1 flex-col items-center justify-center rounded-3xl bg-primary p-6 text-center text-white shadow-md">
                 <img
-                  src="/images/halny-logo.png"
+                  src={withBase('/images/halny-logo.png')}
                   alt="Hotel Halny"
                   loading="lazy"
                   width="72"

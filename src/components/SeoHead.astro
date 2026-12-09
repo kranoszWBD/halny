@@ -1,5 +1,5 @@
 ---
-import { HOTEL_CONTACT, type Lang } from '../i18n/translations';
+import { HOTEL_CONTACT, withBase, type Lang } from '../i18n/translations';
 
 export interface BreadcrumbItem {
   name: string;
@@ -36,7 +36,7 @@ const enUrl = lang === 'en' ? canonicalUrl : absoluteAlternateUrl;
 
 const ogLocale = lang === 'pl' ? 'pl_PL' : 'en_US';
 const ogLocaleAlt = lang === 'pl' ? 'en_US' : 'pl_PL';
-const absoluteLogo = new URL('/images/halny-logo.png', site).toString();
+const absoluteLogo = new URL(withBase('/images/halny-logo.png'), site).toString();
 
 const hotelSchema = {
   '@context': 'https://schema.org',
@@ -111,10 +111,10 @@ const breadcrumbSchema =
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
 <meta name="theme-color" content="#003A30" />
 
-<link rel="icon" type="image/png" href="/images/halny-logo-sm.png" />
-<link rel="apple-touch-icon" href="/images/halny-logo-sm.png" />
+<link rel="icon" type="image/png" href={withBase('/images/halny-logo-sm.png')} />
+<link rel="apple-touch-icon" href={withBase('/images/halny-logo-sm.png')} />
 <link rel="canonical" href={canonicalUrl} />
-<link rel="sitemap" href="/sitemap-index.xml" />
+<link rel="sitemap" href={withBase('/sitemap-index.xml')} />
 
 <!-- Multilingual hreflang annotations -->
 <link rel="alternate" hreflang="pl" href={plUrl} />

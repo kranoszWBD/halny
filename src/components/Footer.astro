@@ -1,5 +1,5 @@
 ---
-import { getLocalizedPath, getTranslations, HOTEL_CONTACT, type Lang } from '../i18n/translations';
+import { getLocalizedPath, getTranslations, HOTEL_CONTACT, withBase, type Lang } from '../i18n/translations';
 
 interface Props {
   lang: Lang;
@@ -21,7 +21,7 @@ const currentYear = new Date().getFullYear();
       <div class="lg:col-span-4">
         <a href={homeUrl} class="inline-flex items-center gap-3.5">
           <img
-            src="/images/halny-logo.png"
+            src={withBase('/images/halny-logo.png')}
             alt="Hotel Halny crest"
             loading="lazy"
             width="80"
