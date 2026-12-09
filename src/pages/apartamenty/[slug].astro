@@ -1,0 +1,19 @@
+---
+import ApartmentDetailPage from '../../components/pages/ApartmentDetailPage.astro';
+import { apartments, type Apartment } from '../../data/apartments';
+
+export function getStaticPaths() {
+  return apartments.map((apartment) => ({
+    params: { slug: apartment.slug },
+    props: { apartment },
+  }));
+}
+
+interface Props {
+  apartment: Apartment;
+}
+
+const { apartment } = Astro.props;
+---
+
+<ApartmentDetailPage lang="pl" apartment={apartment} />

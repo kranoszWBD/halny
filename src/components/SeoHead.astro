@@ -1,0 +1,144 @@
+---
+import { HOTEL_CONTACT, type Lang } from '../i18n/translations';
+
+export interface BreadcrumbItem {
+  name: string;
+  url: string;
+}
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  alternateUrl: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  breadcrumbs?: BreadcrumbItem[];
+  extraJsonLd?: Record<string, unknown>;
+}
+
+const {
+  lang,
+  title,
+  description,
+  alternateUrl,
+  ogImage = 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80',
+  ogType = 'website',
+  breadcrumbs,
+  extraJsonLd,
+} = Astro.props;
+
+const site = Astro.site ?? new URL('https://hotelhalny.pl');
+const canonicalUrl = new URL(Astro.url.pathname, site).toString();
+const absoluteAlternateUrl = new URL(alternateUrl, site).toString();
+const plUrl = lang === 'pl' ? canonicalUrl : absoluteAlternateUrl;
+const enUrl = lang === 'en' ? canonicalUrl : absoluteAlternateUrl;
+
+const ogLocale = lang === 'pl' ? 'pl_PL' : 'en_US';
+const ogLocaleAlt = lang === 'pl' ? 'en_US' : 'pl_PL';
+const absoluteLogo = new URL('/images/halny-logo.png', site).toString();
+
+const hotelSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Hotel',
+  '@id': `${site.origin}/#hotel`,
+  name: HOTEL_CONTACT.name,
+  description:
+    lang === 'pl'
+      ? 'Butikowy aparthotel w Krynicy-Zdroju przy ul. Halnej 14. 10 komfortowych apartamentów, strefa SPA & Wellness, śniadania i bezpłatny parking.'
+      : 'Boutique aparthotel in Krynica-Zdrój at 14 Halna Street. 10 luxury apartments, SPA & Wellness zone, regional breakfast, and complimentary parking.',
+  url: site.origin,
+  logo: absoluteLogo,
+  image: ogImage,
+  telephone: HOTEL_CONTACT.phoneReception,
+  email: HOTEL_CONTACT.email,
+  priceRange: '460 PLN - 960 PLN',
+  checkinTime: '15:00',
+  checkoutTime: '11:00',
+  numberOfRooms: 10,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: HOTEL_CONTACT.addressLine1,
+    addressLocality: 'Krynica-Zdrój',
+    postalCode: '33-380',
+    addressRegion: 'Małopolskie',
+    addressCountry: 'PL',
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: 49.4196,
+    longitude: 20.9589,
+  },
+  aggregateRating: {
+    '@type': 'AggregateRating',
+    ratingValue: '9.6',
+    bestRating: '10',
+    ratingCount: '128',
+  },
+  amenityFeature: [
+    { '@type': 'LocationFeatureSpecification', name: 'Free Wi-Fi', value: true },
+    { '@type': 'LocationFeatureSpecification', name: 'Free Parking', value: true },
+    { '@type': 'LocationFeatureSpecification', name: 'Sauna & Jacuzzi SPA', value: true },
+    { '@type': 'LocationFeatureSpecification', name: 'EV Charging Station', value: true },
+    { '@type': 'LocationFeatureSpecification', name: '24/7 Self Check-in', value: true },
+  ],
+  sameAs: [
+    HOTEL_CONTACT.socials.instagram,
+    HOTEL_CONTACT.socials.facebook,
+    HOTEL_CONTACT.socials.youtube,
+  ],
+};
+
+const breadcrumbSchema =
+  breadcrumbs && breadcrumbs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map((crumb, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: crumb.name,
+          item: new URL(crumb.url, site).toString(),
+        })),
+      }
+    : null;
+---
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+<meta name="theme-color" content="#003A30" />
+
+<link rel="icon" type="image/png" href="/images/halny-logo-sm.png" />
+<link rel="apple-touch-icon" href="/images/halny-logo-sm.png" />
+<link rel="canonical" href={canonicalUrl} />
+<link rel="sitemap" href="/sitemap-index.xml" />
+
+<!-- Multilingual hreflang annotations -->
+<link rel="alternate" hreflang="pl" href={plUrl} />
+<link rel="alternate" hreflang="en" href={enUrl} />
+<link rel="alternate" hreflang="x-default" href={plUrl} />
+
+<!-- Open Graph -->
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content="Hotel Halny Krynica-Zdrój" />
+<meta property="og:locale" content={ogLocale} />
+<meta property="og:locale:alternate" content={ogLocaleAlt} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:alt" content={title} />
+
+<!-- Twitter / X Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+<!-- Structured Data (JSON-LD) -->
+<script type="application/ld+json" set:html={JSON.stringify(hotelSchema)} />
+{breadcrumbSchema && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />}
+{extraJsonLd && <script type="application/ld+json" set:html={JSON.stringify(extraJsonLd)} />}

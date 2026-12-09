@@ -1,0 +1,399 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import BookingWidget from '../BookingWidget.astro';
+import ApartmentsShowcase from '../ApartmentsShowcase.astro';
+import VideoSection from '../VideoSection.astro';
+import LocationMap from '../LocationMap.astro';
+import { amenities, attractions, reviews } from '../../data/hotel';
+import { getLocalizedPath, getTranslations, type Lang } from '../../i18n/translations';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = getTranslations(lang);
+const otherLang: Lang = lang === 'pl' ? 'en' : 'pl';
+const alternateUrl = getLocalizedPath(otherLang, 'home');
+const apartmentsUrl = getLocalizedPath(lang, 'apartments');
+---
+
+<Layout
+  lang={lang}
+  title={t.meta.homeTitle}
+  description={t.meta.homeDescription}
+  alternateUrl={alternateUrl}
+>
+  <!-- HERO SECTION WITH VIDEO BACKGROUND -->
+  <section class="relative flex min-h-[82vh] items-center overflow-hidden bg-primary-dark text-white">
+    <video
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="metadata"
+      poster="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1600&q=80"
+      class="absolute inset-0 h-full w-full object-cover"
+    >
+      <source src="/video/hero.mp4" type="video/mp4" />
+    </video>
+    <div class="absolute inset-0 bg-gradient-to-b from-primary-dark/70 via-primary-dark/55 to-primary-dark/85"></div>
+
+    <div class="container-halny relative z-10 py-24 lg:py-32">
+      <div class="mx-auto max-w-3xl text-center">
+        <p class="text-xs font-medium tracking-[0.24em] text-secondary-light uppercase">
+          {t.hero.eyebrow}
+        </p>
+
+        <h1 class="mt-6 font-serif text-4xl leading-[1.12] font-semibold text-white sm:text-6xl lg:text-[64px]">
+          {t.hero.title}
+        </h1>
+
+        <p class="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">
+          {t.hero.subtitle}
+        </p>
+
+        <div class="mt-9 flex flex-wrap items-center justify-center gap-4">
+          <a
+            href="#apartamenty"
+            class="inline-flex items-center gap-2 rounded-full bg-accent px-8 py-4 text-sm font-medium text-white shadow-lg transition hover:bg-accent-hover"
+          >
+            {t.hero.ctaPrimary}
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </a>
+          <a
+            href="#o-nas"
+            class="inline-flex items-center gap-2 rounded-full border border-white/35 bg-white/10 px-8 py-4 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-white hover:text-primary"
+          >
+            {t.hero.ctaSecondary}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OVERLAPPING MOCKED BOOKING BAR -->
+  <section class="relative z-20 -mt-14 pb-10">
+    <div class="container-halny">
+      <BookingWidget lang={lang} variant="bar" />
+    </div>
+  </section>
+
+  <!-- ABOUT / PHILOSOPHY SECTION -->
+  <section id="o-nas" class="py-16 lg:py-24">
+    <div class="container-halny">
+      <div class="grid items-center gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-6">
+          <p class="text-xs font-semibold tracking-[0.22em] text-accent uppercase">{t.about.eyebrow}</p>
+          <h2 class="mt-2 font-serif text-4xl font-semibold text-primary sm:text-5xl">
+            {t.about.title}
+          </h2>
+          <p class="mt-5 text-lg font-medium leading-relaxed text-primary/90">
+            {t.about.lead}
+          </p>
+          <p class="mt-4 text-base leading-relaxed text-muted">
+            {t.about.p1}
+          </p>
+          <p class="mt-4 text-base leading-relaxed text-muted">
+            {t.about.p2}
+          </p>
+
+          <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {
+              t.about.stats.map((stat) => (
+                <div class="rounded-2xl border border-surface bg-surface-light/70 p-4 text-center">
+                  <p class="font-serif text-3xl font-semibold text-primary">{stat.value}</p>
+                  <p class="mt-1 text-xs leading-snug text-muted">{stat.label}</p>
+                </div>
+              ))
+            }
+          </div>
+
+          <div class="mt-8">
+            <a
+              href={apartmentsUrl}
+              class="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-medium text-white transition hover:bg-primary-light"
+            >
+              {t.about.cta}
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="grid grid-cols-12 gap-4">
+            <div class="col-span-7 overflow-hidden rounded-3xl shadow-lg">
+              <img
+                src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80"
+                alt="Hotel Halny interior"
+                fetchpriority="high"
+                width="700"
+                height="900"
+                class="h-full w-full object-cover aspect-[3/4]"
+              />
+            </div>
+            <div class="col-span-5 flex flex-col gap-4">
+              <div class="overflow-hidden rounded-3xl shadow-md">
+                <img
+                  src="https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=700&q=80"
+                  alt="Boutique bedroom at Hotel Halny"
+                  loading="lazy"
+                  width="500"
+                  height="500"
+                  class="h-full w-full object-cover aspect-square"
+                />
+              </div>
+              <div class="flex flex-1 flex-col items-center justify-center rounded-3xl bg-primary p-6 text-center text-white shadow-md">
+                <img
+                  src="/images/halny-logo.png"
+                  alt="Hotel Halny"
+                  loading="lazy"
+                  width="72"
+                  height="42"
+                  class="h-12 w-auto brightness-0 invert"
+                />
+                <p class="mt-3 font-serif text-lg italic text-secondary-light">
+                  {lang === 'pl' ? 'ul. Halna 14, Krynica-Zdrój' : '14 Halna St., Krynica-Zdrój'}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 APARTMENTS SHOWCASE -->
+  <ApartmentsShowcase lang={lang} showAllLink={true} />
+
+  <!-- AMENITIES ("SPECJALNIE DLA CIEBIE") -->
+  <section class="bg-white py-20 lg:py-28">
+    <div class="container-halny">
+      <div class="mx-auto max-w-2xl text-center">
+        <p class="text-xs font-semibold tracking-[0.22em] text-accent uppercase">{t.amenities.eyebrow}</p>
+        <h2 class="mt-2 font-serif text-4xl font-semibold text-primary sm:text-5xl">
+          {t.amenities.title}
+        </h2>
+        <p class="mt-4 text-base text-muted">{t.amenities.subtitle}</p>
+      </div>
+
+      <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          amenities.map((item) => (
+            <div class="rounded-2xl border border-surface bg-surface-light/40 p-7 transition hover:border-accent/40 hover:bg-white hover:shadow-md">
+              <div class="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-white">
+                {item.icon === 'clock' && (
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                )}
+                {item.icon === 'wifi' && (
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01" />
+                  </svg>
+                )}
+                {item.icon === 'family' && (
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                  </svg>
+                )}
+                {item.icon === 'dining' && (
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+                  </svg>
+                )}
+                {item.icon === 'parking' && (
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect width="18" height="18" x="3" y="3" rx="2" />
+                    <path d="M9 17V7h4a3 3 0 0 1 0 6H9" />
+                  </svg>
+                )}
+                {item.icon === 'location' && (
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                )}
+              </div>
+              <h3 class="mt-5 font-serif text-2xl font-semibold text-primary">{item.title[lang]}</h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-muted">{item.description[lang]}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- WELLNESS / STREFA RELAKSU -->
+  <section id="strefa-relaksu" class="bg-surface-light py-20 lg:py-28">
+    <div class="container-halny">
+      <div class="grid items-center gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-6">
+          <div class="overflow-hidden rounded-3xl shadow-xl">
+            <img
+              src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1100&q=80"
+              alt={t.wellness.title}
+              loading="lazy"
+              width="1000"
+              height="750"
+              class="aspect-[4/3] w-full object-cover"
+            />
+          </div>
+        </div>
+        <div class="lg:col-span-6">
+          <p class="text-xs font-semibold tracking-[0.22em] text-accent uppercase">{t.wellness.eyebrow}</p>
+          <h2 class="mt-2 font-serif text-4xl font-semibold text-primary sm:text-5xl">
+            {t.wellness.title}
+          </h2>
+          <p class="mt-5 text-base leading-relaxed text-muted">{t.wellness.text}</p>
+
+          <ul class="mt-6 space-y-3">
+            {
+              t.wellness.highlights.map((h) => (
+                <li class="flex items-center gap-3 text-sm font-medium text-primary">
+                  <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                  </span>
+                  {h}
+                </li>
+              ))
+            }
+          </ul>
+
+          <p class="mt-6 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-xs font-semibold text-primary">
+            {t.wellness.hoursLabel}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GASTRO / DINING -->
+  <section id="strefa-gastro" class="bg-white py-20 lg:py-28">
+    <div class="container-halny">
+      <div class="grid items-center gap-12 lg:grid-cols-12">
+        <div class="order-2 lg:order-1 lg:col-span-6">
+          <p class="text-xs font-semibold tracking-[0.22em] text-accent uppercase">{t.gastro.eyebrow}</p>
+          <h2 class="mt-2 font-serif text-4xl font-semibold text-primary sm:text-5xl">
+            {t.gastro.title}
+          </h2>
+          <p class="mt-5 text-base leading-relaxed text-muted">{t.gastro.text}</p>
+
+          <ul class="mt-6 space-y-3">
+            {
+              t.gastro.highlights.map((h) => (
+                <li class="flex items-center gap-3 text-sm font-medium text-primary">
+                  <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                  </span>
+                  {h}
+                </li>
+              ))
+            }
+          </ul>
+
+          <p class="mt-6 text-xs leading-relaxed text-muted">{t.gastro.note}</p>
+        </div>
+
+        <div class="order-1 lg:order-2 lg:col-span-6">
+          <div class="overflow-hidden rounded-3xl shadow-xl">
+            <img
+              src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1100&q=80"
+              alt={t.gastro.title}
+              loading="lazy"
+              width="1000"
+              height="750"
+              class="aspect-[4/3] w-full object-cover"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ATTRACTIONS IN KRYNICA-ZDRÓJ -->
+  <section id="atrakcje" class="bg-surface-light py-20 lg:py-28">
+    <div class="container-halny">
+      <div class="mx-auto max-w-2xl text-center">
+        <p class="text-xs font-semibold tracking-[0.22em] text-accent uppercase">{t.attractions.eyebrow}</p>
+        <h2 class="mt-2 font-serif text-4xl font-semibold text-primary sm:text-5xl">
+          {t.attractions.title}
+        </h2>
+        <p class="mt-4 text-base leading-relaxed text-muted">{t.attractions.subtitle}</p>
+      </div>
+
+      <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          attractions.map((attr) => (
+            <article class="group overflow-hidden rounded-2xl border border-surface bg-white shadow-sm transition hover:shadow-lg">
+              <div class="relative aspect-[4/3] overflow-hidden">
+                <img
+                  src={attr.image}
+                  alt={attr.title[lang]}
+                  loading="lazy"
+                  width="500"
+                  height="375"
+                  class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+                <span class="absolute top-3 left-3 rounded-full bg-primary/90 px-3 py-1 text-xs font-semibold text-white">
+                  {attr.distance}
+                </span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-serif text-2xl font-semibold text-primary">{attr.title[lang]}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted">{attr.description[lang]}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- GUEST REVIEWS -->
+  <section class="bg-white py-20 lg:py-24">
+    <div class="container-halny">
+      <div class="mx-auto max-w-2xl text-center">
+        <p class="text-xs font-semibold tracking-[0.22em] text-accent uppercase">{t.reviews.eyebrow}</p>
+        <h2 class="mt-2 font-serif text-4xl font-semibold text-primary sm:text-5xl">
+          {t.reviews.title}
+        </h2>
+      </div>
+
+      <div class="mt-12 grid gap-6 md:grid-cols-3">
+        {
+          reviews.map((rev) => (
+            <blockquote class="flex flex-col justify-between rounded-2xl border border-surface bg-surface-light/40 p-7">
+              <div>
+                <div class="flex items-center justify-between text-xs font-semibold">
+                  <span class="rounded-full bg-accent/15 px-3 py-1 text-accent">{rev.rating}</span>
+                  <span class="text-muted">{rev.source}</span>
+                </div>
+                <p class="mt-5 text-sm leading-relaxed text-ink/90">„{rev.text[lang]}”</p>
+              </div>
+              <footer class="mt-6 border-t border-surface pt-4 text-xs">
+                <strong class="block font-semibold text-primary">{rev.author}</strong>
+                <span class="text-muted">{rev.date[lang]}</span>
+              </footer>
+            </blockquote>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED BOTTOM VIDEO SECTION -->
+  <VideoSection lang={lang} />
+
+  <!-- EMBEDDED MAP & LOCATION -->
+  <LocationMap lang={lang} />
+</Layout>

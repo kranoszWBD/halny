@@ -1,0 +1,238 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SeoHead, { type BreadcrumbItem } from '../components/SeoHead.astro';
+import { getTranslations, HOTEL_CONTACT, type Lang } from '../i18n/translations';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  alternateUrl: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  breadcrumbs?: BreadcrumbItem[];
+  extraJsonLd?: Record<string, unknown>;
+}
+
+const { lang, title, description, alternateUrl, ogImage, ogType, breadcrumbs, extraJsonLd } = Astro.props;
+const t = getTranslations(lang);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <SeoHead
+      lang={lang}
+      title={title}
+      description={description}
+      alternateUrl={alternateUrl}
+      ogImage={ogImage}
+      ogType={ogType}
+      breadcrumbs={breadcrumbs}
+      extraJsonLd={extraJsonLd}
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-white text-ink antialiased selection:bg-accent/20 selection:text-primary">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-primary focus:px-5 focus:py-2.5 focus:text-sm focus:font-medium focus:text-white"
+    >
+      {lang === 'pl' ? 'Przejdź do treści' : 'Skip to content'}
+    </a>
+
+    <Header lang={lang} alternateUrl={alternateUrl} />
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <Footer lang={lang} />
+
+    <!-- Global Mock Booking Confirmation Dialog (Native <dialog> with light-dismiss) -->
+    <dialog
+      id="halny-booking-modal"
+      closedby="any"
+      aria-labelledby="booking-modal-title"
+      class="m-auto w-[min(92vw,560px)] rounded-2xl border border-primary/10 bg-white p-0 text-ink shadow-2xl"
+    >
+      <div class="border-b border-surface bg-primary px-6 py-5 text-white">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class="text-xs font-medium tracking-[0.2em] text-secondary uppercase">
+              {HOTEL_CONTACT.name} • Krynica-Zdrój
+            </p>
+            <h1 id="booking-modal-title" class="mt-1 font-serif text-2xl font-semibold text-white">
+              {t.booking.modalTitle}
+            </h1>
+          </div>
+          <button
+            type="button"
+            data-close-booking-modal
+            aria-label={t.booking.close}
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 text-white/80 transition hover:bg-white/10 hover:text-white cursor-pointer"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-6">
+        <p class="rounded-xl bg-surface-light px-4 py-3 text-xs leading-relaxed text-muted">
+          {t.booking.modalSubtitle}
+        </p>
+
+        <div
+          id="booking-modal-summary"
+          class="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-surface bg-white p-4 text-sm"
+        >
+        </div>
+
+        <form id="booking-modal-form" class="mt-5 space-y-3.5">
+          <div>
+            <label for="bm-name" class="mb-1 block text-xs font-medium text-muted">
+              {t.booking.guestName} *
+            </label>
+            <input
+              id="bm-name"
+              type="text"
+              required
+              autocomplete="name"
+              class="w-full rounded-xl border border-surface bg-surface-light/40 px-4 py-2.5 text-sm text-ink outline-none transition focus:border-accent focus:bg-white"
+            />
+          </div>
+          <div class="grid gap-3.5 sm:grid-cols-2">
+            <div>
+              <label for="bm-email" class="mb-1 block text-xs font-medium text-muted">
+                {t.booking.guestEmail} *
+              </label>
+              <input
+                id="bm-email"
+                type="email"
+                required
+                autocomplete="email"
+                class="w-full rounded-xl border border-surface bg-surface-light/40 px-4 py-2.5 text-sm text-ink outline-none transition focus:border-accent focus:bg-white"
+              />
+            </div>
+            <div>
+              <label for="bm-phone" class="mb-1 block text-xs font-medium text-muted">
+                {t.booking.guestPhone} *
+              </label>
+              <input
+                id="bm-phone"
+                type="tel"
+                required
+                autocomplete="tel"
+                class="w-full rounded-xl border border-surface bg-surface-light/40 px-4 py-2.5 text-sm text-ink outline-none transition focus:border-accent focus:bg-white"
+              />
+            </div>
+          </div>
+          <div>
+            <label for="bm-notes" class="mb-1 block text-xs font-medium text-muted">
+              {t.booking.guestNotes}
+            </label>
+            <textarea
+              id="bm-notes"
+              rows="2"
+              class="w-full rounded-xl border border-surface bg-surface-light/40 px-4 py-2.5 text-sm text-ink outline-none transition focus:border-accent focus:bg-white"
+            ></textarea>
+          </div>
+          <div class="flex items-center justify-end gap-3 pt-2">
+            <button
+              type="button"
+              data-close-booking-modal
+              class="rounded-full border border-surface px-5 py-2.5 text-sm font-medium text-muted transition hover:border-primary/30 hover:text-ink cursor-pointer"
+            >
+              {t.booking.close}
+            </button>
+            <button
+              type="submit"
+              class="rounded-full bg-accent px-6 py-2.5 text-sm font-medium text-white transition hover:bg-accent-hover cursor-pointer"
+            >
+              {t.booking.confirmMock}
+            </button>
+          </div>
+        </form>
+
+        <div id="booking-modal-success" class="mt-4 hidden rounded-xl bg-primary/5 p-5 text-center">
+          <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary text-white">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </div>
+          <h2 class="mt-3 font-serif text-2xl font-semibold text-primary">
+            {t.booking.successTitle}
+          </h2>
+          <p class="mt-2 text-sm text-muted">
+            {t.booking.successText}
+          </p>
+          <button
+            type="button"
+            data-close-booking-modal
+            class="mt-5 rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-white transition hover:bg-primary-light cursor-pointer"
+          >
+            {t.booking.close}
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <script>
+      // Progressive enhancement fallback for browsers without native <dialog closedby="any">
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const isOutside = (e: PointerEvent, dialog: HTMLDialogElement) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        document.querySelectorAll<HTMLDialogElement>('dialog[closedby="any"]').forEach((dialog) => {
+          let pressedOutside = false;
+          dialog.addEventListener('pointerdown', (e) => {
+            pressedOutside = isOutside(e, dialog);
+          });
+          dialog.addEventListener('pointerup', (e) => {
+            if (pressedOutside && isOutside(e, dialog)) dialog.close();
+          });
+        });
+      }
+
+      const bookingModal = document.getElementById('halny-booking-modal') as HTMLDialogElement | null;
+      const bookingForm = document.getElementById('booking-modal-form') as HTMLFormElement | null;
+      const bookingSuccess = document.getElementById('booking-modal-success');
+      const bookingSummary = document.getElementById('booking-modal-summary');
+
+      document.querySelectorAll('[data-close-booking-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => bookingModal?.close());
+      });
+
+      bookingModal?.addEventListener('close', () => {
+        bookingForm?.classList.remove('hidden');
+        bookingSuccess?.classList.add('hidden');
+        bookingForm?.reset();
+      });
+
+      bookingForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        bookingForm.classList.add('hidden');
+        bookingSuccess?.classList.remove('hidden');
+      });
+
+      // Expose helper for BookingWidget and header CTA buttons
+      (window as any).__openHalnyBookingModal = (summaryHtml: string) => {
+        if (!bookingModal) return;
+        if (bookingSummary) bookingSummary.innerHTML = summaryHtml;
+        bookingForm?.classList.remove('hidden');
+        bookingSuccess?.classList.add('hidden');
+        bookingModal.showModal();
+      };
+    </script>
+  </body>
+</html>

@@ -1,0 +1,49 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ApartmentsShowcase from '../ApartmentsShowcase.astro';
+import BookingWidget from '../BookingWidget.astro';
+import { getLocalizedPath, getTranslations, type Lang } from '../../i18n/translations';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = getTranslations(lang);
+const otherLang: Lang = lang === 'pl' ? 'en' : 'pl';
+const alternateUrl = getLocalizedPath(otherLang, 'apartments');
+const breadcrumbs = [
+  { name: t.apartments.breadcrumbsHome, url: getLocalizedPath(lang, 'home') },
+  { name: t.apartments.breadcrumbsApartments, url: getLocalizedPath(lang, 'apartments') },
+];
+---
+
+<Layout
+  lang={lang}
+  title={t.meta.apartmentsTitle}
+  description={t.meta.apartmentsDescription}
+  alternateUrl={alternateUrl}
+  breadcrumbs={breadcrumbs}
+>
+  <section class="bg-primary py-16 text-white lg:py-24">
+    <div class="container-halny text-center">
+      <p class="text-xs font-semibold tracking-[0.22em] text-secondary uppercase">
+        {t.apartments.eyebrow}
+      </p>
+      <h1 class="mt-2 font-serif text-4xl font-semibold sm:text-6xl">
+        {t.apartments.title}
+      </h1>
+      <p class="mx-auto mt-4 max-w-2xl text-base text-white/80">
+        {t.apartments.subtitle}
+      </p>
+    </div>
+  </section>
+
+  <section class="relative z-10 -mt-10">
+    <div class="container-halny">
+      <BookingWidget lang={lang} variant="bar" />
+    </div>
+  </section>
+
+  <ApartmentsShowcase lang={lang} showAllLink={false} />
+</Layout>

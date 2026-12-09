@@ -1,0 +1,107 @@
+---
+import { apartments } from '../data/apartments';
+import { getLocalizedPath, getTranslations, type Lang } from '../i18n/translations';
+import ApartmentCard from './ApartmentCard.astro';
+
+interface Props {
+  lang: Lang;
+  showAllLink?: boolean;
+}
+
+const { lang, showAllLink = false } = Astro.props;
+const t = getTranslations(lang);
+const apartmentsUrl = getLocalizedPath(lang, 'apartments');
+
+const filters = [
+  { key: 'all', label: t.apartments.filterAll },
+  { key: 'couples', label: t.apartments.filterCouples },
+  { key: 'family', label: t.apartments.filterFamily },
+  { key: 'terrace', label: t.apartments.filterTerrace },
+];
+---
+
+<section id="apartamenty" class="bg-surface-light py-20 lg:py-28">
+  <div class="container-halny">
+    <div class="mx-auto max-w-2xl text-center">
+      <p class="text-xs font-semibold tracking-[0.22em] text-accent uppercase">
+        {t.apartments.eyebrow}
+      </p>
+      <h2 class="mt-2 font-serif text-4xl font-semibold text-primary sm:text-5xl">
+        {t.apartments.title}
+      </h2>
+      <p class="mt-4 text-base leading-relaxed text-muted">
+        {t.apartments.subtitle}
+      </p>
+    </div>
+
+    <!-- Category Filter Pills -->
+    <div class="mt-10 flex flex-wrap items-center justify-center gap-2.5" data-apt-filter-bar>
+      {
+        filters.map((filter, idx) => (
+          <button
+            type="button"
+            data-apt-filter={filter.key}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            class:list={[
+              'rounded-full px-5 py-2.5 text-sm font-medium transition cursor-pointer',
+              idx === 0
+                ? 'bg-primary text-white shadow-sm'
+                : 'border border-primary/15 bg-white text-primary hover:border-accent hover:text-accent',
+            ]}
+          >
+            {filter.label}
+          </button>
+        ))
+      }
+    </div>
+
+    <!-- 10 Apartments Grid -->
+    <div class="mt-12 grid gap-7 sm:grid-cols-2 lg:grid-cols-3" data-apt-grid>
+      {apartments.map((apartment) => <ApartmentCard apartment={apartment} lang={lang} />)}
+    </div>
+
+    {
+      showAllLink && (
+        <div class="mt-12 text-center">
+          <a
+            href={apartmentsUrl}
+            class="inline-flex items-center gap-2 rounded-full border border-primary bg-transparent px-8 py-3.5 text-sm font-medium text-primary transition hover:bg-primary hover:text-white"
+          >
+            {t.apartments.allBtn}
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </a>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-apt-filter-bar]').forEach((bar) => {
+    const section = bar.closest('section');
+    const cards = section?.querySelectorAll<HTMLElement>('[data-apt-card]') ?? [];
+    const buttons = bar.querySelectorAll<HTMLButtonElement>('[data-apt-filter]');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.aptFilter || 'all';
+
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          b.className = active
+            ? 'rounded-full px-5 py-2.5 text-sm font-medium transition cursor-pointer bg-primary text-white shadow-sm'
+            : 'rounded-full px-5 py-2.5 text-sm font-medium transition cursor-pointer border border-primary/15 bg-white text-primary hover:border-accent hover:text-accent';
+        });
+
+        cards.forEach((card) => {
+          const cats = (card.dataset.categories || '').split(',');
+          const match = selected === 'all' || cats.includes(selected);
+          card.classList.toggle('hidden', !match);
+        });
+      });
+    });
+  });
+</script>

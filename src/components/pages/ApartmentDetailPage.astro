@@ -1,0 +1,218 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import BookingWidget from '../BookingWidget.astro';
+import PhotoGallery from '../PhotoGallery.astro';
+import ApartmentCard from '../ApartmentCard.astro';
+import { apartments, type Apartment } from '../../data/apartments';
+import { getApartmentPath, getLocalizedPath, getTranslations, type Lang } from '../../i18n/translations';
+
+interface Props {
+  lang: Lang;
+  apartment: Apartment;
+}
+
+const { lang, apartment } = Astro.props;
+const t = getTranslations(lang);
+const otherLang: Lang = lang === 'pl' ? 'en' : 'pl';
+const alternateUrl = getApartmentPath(otherLang, apartment.slug);
+const homeUrl = getLocalizedPath(lang, 'home');
+const apartmentsUrl = getLocalizedPath(lang, 'apartments');
+
+const otherApartments = apartments.filter((a) => a.slug !== apartment.slug).slice(0, 3);
+const galleryImages = apartment.gallery.map((src, idx) => ({
+  src,
+  alt: `${apartment.name[lang]} — ${idx + 1}`,
+}));
+
+const breadcrumbs = [
+  { name: t.apartments.breadcrumbsHome, url: homeUrl },
+  { name: t.apartments.breadcrumbsApartments, url: apartmentsUrl },
+  { name: apartment.name[lang], url: getApartmentPath(lang, apartment.slug) },
+];
+
+const roomSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'HotelRoom',
+  name: apartment.name[lang],
+  description: apartment.description[lang].join(' '),
+  image: apartment.gallery,
+  occupancy: {
+    '@type': 'QuantitativeValue',
+    maxValue: apartment.maxGuests,
+  },
+  floorSize: {
+    '@type': 'QuantitativeValue',
+    value: apartment.area,
+    unitCode: 'MTK',
+  },
+  numberOfBedrooms: apartment.bedrooms,
+  offers: {
+    '@type': 'Offer',
+    priceCurrency: 'PLN',
+    price: apartment.pricePerNight,
+    availability: 'https://schema.org/InStock',
+  },
+};
+---
+
+<Layout
+  lang={lang}
+  title={`${apartment.name[lang]} — Hotel Halny Krynica-Zdrój`}
+  description={apartment.shortDescription[lang]}
+  alternateUrl={alternateUrl}
+  ogImage={apartment.coverImage}
+  breadcrumbs={breadcrumbs}
+  extraJsonLd={roomSchema}
+>
+  <!-- Page Header & Breadcrumbs -->
+  <section class="border-b border-surface bg-surface-light py-12 lg:py-16">
+    <div class="container-halny">
+      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs text-muted">
+        <a href={homeUrl} class="hover:text-primary">{t.apartments.breadcrumbsHome}</a>
+        <span>»</span>
+        <a href={apartmentsUrl} class="hover:text-primary">{t.apartments.breadcrumbsApartments}</a>
+        <span>»</span>
+        <span class="font-medium text-primary">{apartment.name[lang]}</span>
+      </nav>
+
+      <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 class="font-serif text-4xl font-semibold text-primary sm:text-5xl">
+            {apartment.name[lang]}
+          </h1>
+          <p class="mt-3 max-w-2xl text-base text-muted">{apartment.shortDescription[lang]}</p>
+        </div>
+        <a
+          href={apartmentsUrl}
+          class="inline-flex items-center rounded-full border border-primary/20 bg-white px-5 py-2.5 text-xs font-medium text-primary transition hover:border-primary hover:bg-primary hover:text-white"
+        >
+          {t.apartments.allApartmentsBack}
+        </a>
+      </div>
+
+      <!-- Quick Specs Strip -->
+      <div class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <div class="rounded-xl border border-surface bg-white px-4 py-3">
+          <span class="block text-[11px] text-muted uppercase">{t.booking.guests}</span>
+          <strong class="mt-0.5 block text-sm font-semibold text-primary">
+            max {apartment.maxGuests} {t.apartments.guestsLabel}
+          </strong>
+        </div>
+        <div class="rounded-xl border border-surface bg-white px-4 py-3">
+          <span class="block text-[11px] text-muted uppercase">{t.apartments.areaUnit}</span>
+          <strong class="mt-0.5 block text-sm font-semibold text-primary">
+            {apartment.area} {t.apartments.areaUnit}
+          </strong>
+        </div>
+        <div class="rounded-xl border border-surface bg-white px-4 py-3">
+          <span class="block text-[11px] text-muted uppercase">{t.apartments.floor}</span>
+          <strong class="mt-0.5 block text-sm font-semibold text-primary">{apartment.floor[lang]}</strong>
+        </div>
+        <div class="rounded-xl border border-surface bg-white px-4 py-3">
+          <span class="block text-[11px] text-muted uppercase">{t.apartments.beds}</span>
+          <strong class="mt-0.5 block text-sm font-semibold text-primary">{apartment.beds[lang]}</strong>
+        </div>
+        <div class="col-span-2 rounded-xl border border-surface bg-white px-4 py-3 sm:col-span-1">
+          <span class="block text-[11px] text-muted uppercase">{t.apartments.view}</span>
+          <strong class="mt-0.5 block text-sm font-semibold text-primary">{apartment.view[lang]}</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content + Sticky Booking Sidebar -->
+  <section class="py-14 lg:py-20">
+    <div class="container-halny">
+      <div class="grid gap-12 lg:grid-cols-12">
+        <!-- Left Column: Description, Gallery, Equipment -->
+        <div class="lg:col-span-8 space-y-12">
+          <!-- Gallery -->
+          <div>
+            <h2 class="mb-5 font-serif text-3xl font-semibold text-primary">
+              {t.apartments.galleryTitle}
+            </h2>
+            <PhotoGallery images={galleryImages} galleryId={`apt-${apartment.number}`} columns={2} />
+          </div>
+
+          <!-- Editorial Description -->
+          <div class="space-y-4">
+            <div class="flex flex-wrap gap-2">
+              {
+                apartment.highlights[lang].map((hl) => (
+                  <span class="rounded-full bg-surface-light px-4 py-1.5 text-xs font-medium text-primary">
+                    {hl}
+                  </span>
+                ))
+              }
+            </div>
+            {
+              apartment.description[lang].map((paragraph) => (
+                <p class="text-base leading-relaxed text-muted">{paragraph}</p>
+              ))
+            }
+          </div>
+
+          <!-- Equipment List -->
+          <div class="rounded-2xl border border-surface bg-surface-light/40 p-7">
+            <h2 class="font-serif text-3xl font-semibold text-primary">
+              {t.apartments.equipmentTitle}
+            </h2>
+            <ul class="mt-5 grid gap-3 sm:grid-cols-2">
+              {
+                apartment.equipment[lang].map((item) => (
+                  <li class="flex items-start gap-2.5 text-sm text-ink/90">
+                    <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
+                      <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </span>
+                    {item}
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <!-- About the Property -->
+          <div class="rounded-2xl bg-primary p-8 text-white">
+            <h2 class="font-serif text-3xl font-semibold text-white">
+              {t.apartments.aboutHotelTitle}
+            </h2>
+            <p class="mt-3 text-sm leading-relaxed text-white/80">
+              {t.apartments.aboutHotelText}
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Sticky Sidebar: Mock Booking Widget -->
+        <aside class="lg:col-span-4">
+          <div class="lg:sticky lg:top-28">
+            <BookingWidget
+              lang={lang}
+              variant="sidebar"
+              preselectedApartmentSlug={apartment.slug}
+              preselectedPrice={apartment.pricePerNight}
+            />
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Other Apartments -->
+  <section class="border-t border-surface bg-surface-light py-16 lg:py-24">
+    <div class="container-halny">
+      <div class="flex items-end justify-between gap-4">
+        <h2 class="font-serif text-3xl font-semibold text-primary sm:text-4xl">
+          {t.apartments.otherApartments}
+        </h2>
+        <a href={apartmentsUrl} class="text-sm font-medium text-accent hover:underline">
+          {t.apartments.allBtn} →
+        </a>
+      </div>
+      <div class="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+        {otherApartments.map((apt) => <ApartmentCard apartment={apt} lang={lang} />)}
+      </div>
+    </div>
+  </section>
+</Layout>

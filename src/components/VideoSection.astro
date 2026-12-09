@@ -1,0 +1,79 @@
+---
+import { getTranslations, HOTEL_CONTACT, type Lang } from '../i18n/translations';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = getTranslations(lang);
+const ytId = HOTEL_CONTACT.youtubeId;
+const thumbUrl = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
+---
+
+<section class="bg-primary py-20 text-white lg:py-28">
+  <div class="container-halny">
+    <div class="mx-auto max-w-2xl text-center">
+      <p class="text-xs font-semibold tracking-[0.22em] text-secondary uppercase">
+        {t.videoSection.eyebrow}
+      </p>
+      <h2 class="mt-2 font-serif text-4xl font-semibold text-white sm:text-5xl">
+        {t.videoSection.title}
+      </h2>
+      <p class="mt-4 text-base leading-relaxed text-white/75">
+        {t.videoSection.subtitle}
+      </p>
+    </div>
+
+    <div class="mx-auto mt-12 max-w-4xl">
+      <div
+        data-youtube-facade={ytId}
+        class="group relative aspect-video overflow-hidden rounded-3xl border border-white/15 bg-black shadow-2xl"
+      >
+        <img
+          src={thumbUrl}
+          alt={t.videoSection.title}
+          loading="lazy"
+          width="1280"
+          height="720"
+          class="h-full w-full object-cover opacity-80 transition duration-500 group-hover:scale-105 group-hover:opacity-90"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-primary-dark/80 via-primary-dark/25 to-transparent" />
+        <button
+          type="button"
+          data-yt-play
+          aria-label={t.videoSection.playLabel}
+          class="absolute inset-0 flex flex-col items-center justify-center gap-4 cursor-pointer"
+        >
+          <span
+            class="flex h-20 w-20 items-center justify-center rounded-full bg-accent text-white shadow-2xl ring-8 ring-accent/25 transition duration-300 group-hover:scale-110 group-hover:bg-accent-hover"
+          >
+            <svg class="ml-1 h-8 w-8" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="6 4 20 12 6 20 6 4" />
+            </svg>
+          </span>
+          <span class="rounded-full bg-primary/80 px-5 py-1.5 text-xs font-semibold tracking-[0.18em] text-white uppercase backdrop-blur-sm">
+            {t.videoSection.playLabel}
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-youtube-facade]').forEach((wrapper) => {
+    const id = wrapper.dataset.youtubeFacade;
+    const btn = wrapper.querySelector<HTMLButtonElement>('[data-yt-play]');
+    btn?.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
+      iframe.title = 'Hotel Halny Video';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      iframe.className = 'h-full w-full border-0';
+      wrapper.innerHTML = '';
+      wrapper.appendChild(iframe);
+    });
+  });
+</script>

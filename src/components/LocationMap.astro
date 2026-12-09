@@ -1,0 +1,85 @@
+---
+import { getTranslations, HOTEL_CONTACT, type Lang } from '../i18n/translations';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = getTranslations(lang);
+---
+
+<section id="lokalizacja" class="bg-surface-light py-20 lg:py-28">
+  <div class="container-halny">
+    <div class="grid items-center gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <p class="text-xs font-semibold tracking-[0.22em] text-accent uppercase">
+          {t.location.eyebrow}
+        </p>
+        <h2 class="mt-2 font-serif text-4xl font-semibold text-primary sm:text-5xl">
+          {t.location.title}
+        </h2>
+        <p class="mt-4 text-base leading-relaxed text-muted">
+          {t.location.subtitle}
+        </p>
+
+        <div class="mt-8 space-y-4 rounded-2xl border border-surface bg-white p-6 shadow-sm">
+          <div class="flex items-start gap-3.5">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+            </span>
+            <div>
+              <p class="font-medium text-primary">{HOTEL_CONTACT.name}</p>
+              <p class="text-sm text-muted">{HOTEL_CONTACT.fullAddress}</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3.5">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+              </svg>
+            </span>
+            <div class="text-sm">
+              <a href={HOTEL_CONTACT.phoneReceptionHref} class="block font-medium text-primary hover:text-accent">
+                {t.topBar.reception}: {HOTEL_CONTACT.phoneReception}
+              </a>
+              <a href={HOTEL_CONTACT.phoneMobileHref} class="block text-muted hover:text-accent">
+                {t.topBar.mobile}: {HOTEL_CONTACT.phoneMobile}
+              </a>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <a
+              href="https://maps.google.com/?q=ul.+Halna,+Krynica-Zdr%C3%B3j"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-2.5 text-sm font-medium text-white transition hover:bg-accent-hover"
+            >
+              {t.location.openMaps}
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <div class="overflow-hidden rounded-3xl border border-surface bg-white shadow-lg">
+          <iframe
+            title="Hotel Halny — ul. Halna, Krynica-Zdrój"
+            src={HOTEL_CONTACT.mapEmbedUrl}
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            class="h-[420px] w-full border-0"
+          ></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

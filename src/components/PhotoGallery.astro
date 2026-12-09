@@ -1,0 +1,173 @@
+---
+interface GalleryImage {
+  src: string;
+  alt: string;
+  category?: string;
+}
+
+interface Props {
+  images: GalleryImage[];
+  galleryId?: string;
+  columns?: 2 | 3;
+}
+
+const { images, galleryId = 'halny-gallery', columns = 3 } = Astro.props;
+const dialogId = `${galleryId}-lightbox`;
+---
+
+<div
+  data-photo-gallery={galleryId}
+  data-dialog-id={dialogId}
+  class:list={[
+    'grid gap-4',
+    columns === 2 ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
+  ]}
+>
+  {
+    images.map((img, idx) => (
+      <button
+        type="button"
+        data-gallery-item
+        data-index={idx}
+        data-src={img.src}
+        data-alt={img.alt}
+        data-category={img.category ?? 'all'}
+        class:list={[
+          'group relative overflow-hidden rounded-2xl bg-surface-light text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+          columns === 2 && idx === 0 ? 'col-span-2 aspect-[16/10]' : 'aspect-[4/3]',
+        ]}
+      >
+        <img
+          src={img.src}
+          alt={img.alt}
+          loading={idx === 0 ? 'eager' : 'lazy'}
+          width="800"
+          height="600"
+          class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+        />
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-primary-dark/60 via-transparent to-transparent opacity-0 transition duration-300 group-hover:opacity-100" />
+        <div class="pointer-events-none absolute inset-x-4 bottom-3.5 flex items-center justify-between gap-2 opacity-0 transition duration-300 group-hover:opacity-100">
+          <span class="truncate text-xs font-medium text-white">{img.alt}</span>
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/90 text-primary">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3M11 8v6M8 11h6" />
+            </svg>
+          </span>
+        </div>
+      </button>
+    ))
+  }
+</div>
+
+<!-- Native <dialog> Lightbox (Modern Web Guidance: showModal + closedby="any" + overscroll-behavior) -->
+<dialog
+  id={dialogId}
+  closedby="any"
+  aria-label="Photo gallery lightbox"
+  class="m-auto w-[min(94vw,1080px)] max-h-[92vh] overflow-visible bg-transparent p-0 text-white"
+>
+  <div class="relative overflow-hidden rounded-2xl bg-primary-dark shadow-2xl">
+    <div class="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
+      <p data-lightbox-caption class="truncate text-sm font-medium text-white/90"></p>
+      <div class="flex items-center gap-3">
+        <span data-lightbox-counter class="text-xs text-white/65"></span>
+        <button
+          type="button"
+          data-lightbox-close
+          aria-label="Close gallery"
+          class="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-white/85 transition hover:bg-white/10 hover:text-white cursor-pointer"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="relative flex aspect-[16/10] max-h-[75vh] w-full items-center justify-center bg-black/50">
+      <img
+        data-lightbox-img
+        src=""
+        alt=""
+        class="max-h-full max-w-full object-contain"
+      />
+
+      <button
+        type="button"
+        data-lightbox-prev
+        aria-label="Previous image"
+        class="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-primary/80 text-white backdrop-blur-sm transition hover:bg-accent cursor-pointer"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        data-lightbox-next
+        aria-label="Next image"
+        class="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-primary/80 text-white backdrop-blur-sm transition hover:bg-accent cursor-pointer"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m9 18 6-6-6-6" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-photo-gallery]').forEach((gallery) => {
+    const dialogId = gallery.dataset.dialogId;
+    if (!dialogId) return;
+    const dialog = document.getElementById(dialogId) as HTMLDialogElement | null;
+    if (!dialog) return;
+
+    const imgEl = dialog.querySelector<HTMLImageElement>('[data-lightbox-img]');
+    const captionEl = dialog.querySelector<HTMLElement>('[data-lightbox-caption]');
+    const counterEl = dialog.querySelector<HTMLElement>('[data-lightbox-counter]');
+    const closeBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-close]');
+    const prevBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-prev]');
+    const nextBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-next]');
+
+    let currentIdx = 0;
+
+    const getVisibleItems = () =>
+      Array.from(gallery.querySelectorAll<HTMLButtonElement>('[data-gallery-item]')).filter(
+        (el) => !el.classList.contains('hidden')
+      );
+
+    const renderSlide = (idx: number) => {
+      const items = getVisibleItems();
+      if (!items.length) return;
+      currentIdx = (idx + items.length) % items.length;
+      const item = items[currentIdx];
+      if (imgEl) {
+        imgEl.src = item.dataset.src || '';
+        imgEl.alt = item.dataset.alt || '';
+      }
+      if (captionEl) captionEl.textContent = item.dataset.alt || '';
+      if (counterEl) counterEl.textContent = `${currentIdx + 1} / ${items.length}`;
+    };
+
+    gallery.querySelectorAll<HTMLButtonElement>('[data-gallery-item]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const items = getVisibleItems();
+        const idx = items.indexOf(btn);
+        renderSlide(idx >= 0 ? idx : 0);
+        dialog.showModal();
+      });
+    });
+
+    closeBtn?.addEventListener('click', () => dialog.close());
+    prevBtn?.addEventListener('click', () => renderSlide(currentIdx - 1));
+    nextBtn?.addEventListener('click', () => renderSlide(currentIdx + 1));
+
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') renderSlide(currentIdx - 1);
+      if (e.key === 'ArrowRight') renderSlide(currentIdx + 1);
+    });
+  });
+</script>

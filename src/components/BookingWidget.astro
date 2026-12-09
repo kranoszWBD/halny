@@ -1,0 +1,302 @@
+---
+import { apartments } from '../data/apartments';
+import { getTranslations, type Lang } from '../i18n/translations';
+
+interface Props {
+  lang: Lang;
+  variant?: 'bar' | 'sidebar';
+  preselectedApartmentSlug?: string;
+  preselectedPrice?: number;
+}
+
+const { lang, variant = 'bar', preselectedApartmentSlug, preselectedPrice } = Astro.props;
+const t = getTranslations(lang);
+const widgetId = `booking-widget-${variant}-${preselectedApartmentSlug ?? 'home'}`;
+---
+
+<!--
+  ==========================================================================
+  EXTERNAL BOOKING ENGINE SLOT (MOCKED)
+  Replace the inner form below with Profitroom / IdoBooking / Hotres embed
+  when connecting the live reservation provider.
+  ==========================================================================
+-->
+<div
+  id={variant === 'bar' ? 'rezerwacja' : undefined}
+  data-halny-booking-widget={widgetId}
+  data-lang={lang}
+  data-fixed-price={preselectedPrice ?? ''}
+  class:list={[
+    'rounded-2xl border border-primary/10 bg-white shadow-xl',
+    variant === 'bar' ? 'p-5 sm:p-7' : 'p-6',
+  ]}
+>
+  <div class:list={[variant === 'bar' ? 'mb-5 flex flex-wrap items-end justify-between gap-2' : 'mb-5']}>
+    <div>
+      <p class="text-[11px] font-semibold tracking-[0.2em] text-accent uppercase">{t.booking.eyebrow}</p>
+      <h2 class="mt-1 font-serif text-2xl font-semibold text-primary sm:text-3xl">
+        {variant === 'sidebar' ? t.booking.checkBtn : t.booking.title}
+      </h2>
+    </div>
+    {
+      preselectedPrice ? (
+        <div class="mt-2 flex items-baseline gap-1 text-primary">
+          <span class="text-xs text-muted">{t.booking.fromPrice}</span>
+          <span class="font-serif text-3xl font-semibold">{preselectedPrice} zł</span>
+          <span class="text-xs text-muted">{t.booking.perNight}</span>
+        </div>
+      ) : (
+        <p class="text-xs text-muted">{t.booking.subtitle}</p>
+      )
+    }
+  </div>
+
+  <form
+    data-booking-form
+    class:list={[
+      variant === 'bar'
+        ? 'grid gap-3.5 sm:grid-cols-2 lg:grid-cols-12 lg:items-end'
+        : 'space-y-4',
+    ]}
+  >
+    <div class={variant === 'bar' ? 'lg:col-span-2' : ''}>
+      <label class="mb-1.5 block text-xs font-medium text-muted">
+        {t.booking.checkIn}
+      </label>
+      <input
+        type="date"
+        name="checkIn"
+        required
+        class="w-full rounded-xl border border-surface bg-surface-light/50 px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-accent focus:bg-white"
+      />
+    </div>
+
+    <div class={variant === 'bar' ? 'lg:col-span-2' : ''}>
+      <label class="mb-1.5 block text-xs font-medium text-muted">
+        {t.booking.checkOut}
+      </label>
+      <input
+        type="date"
+        name="checkOut"
+        required
+        class="w-full rounded-xl border border-surface bg-surface-light/50 px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-accent focus:bg-white"
+      />
+    </div>
+
+    <div class={variant === 'bar' ? 'lg:col-span-2' : 'grid grid-cols-2 gap-3'}>
+      <div class={variant === 'bar' ? 'grid grid-cols-2 gap-2' : 'contents'}>
+        <div>
+          <label class="mb-1.5 block text-xs font-medium text-muted">{t.booking.adults}</label>
+          <select
+            name="adults"
+            class="w-full rounded-xl border border-surface bg-surface-light/50 px-3 py-2.5 text-sm text-ink outline-none transition focus:border-accent focus:bg-white"
+          >
+            <option value="1">1</option>
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+          </select>
+        </div>
+        <div>
+          <label class="mb-1.5 block text-xs font-medium text-muted">{t.booking.children}</label>
+          <select
+            name="children"
+            class="w-full rounded-xl border border-surface bg-surface-light/50 px-3 py-2.5 text-sm text-ink outline-none transition focus:border-accent focus:bg-white"
+          >
+            <option value="0" selected>0</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    {
+      !preselectedApartmentSlug && (
+        <div class={variant === 'bar' ? 'lg:col-span-3' : ''}>
+          <label class="mb-1.5 block text-xs font-medium text-muted">{t.booking.apartment}</label>
+          <select
+            name="apartment"
+            class="w-full rounded-xl border border-surface bg-surface-light/50 px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-accent focus:bg-white"
+          >
+            <option value="any" data-price="460">
+              {t.booking.anyApartment}
+            </option>
+            {apartments.map((apt) => (
+              <option value={apt.name[lang]} data-price={apt.pricePerNight}>
+                {apt.name[lang]} ({apt.pricePerNight} zł)
+              </option>
+            ))}
+          </select>
+        </div>
+      )
+    }
+
+    {
+      preselectedApartmentSlug && (
+        <input
+          type="hidden"
+          name="apartment"
+          value={apartments.find((a) => a.slug === preselectedApartmentSlug)?.name[lang] ?? ''}
+        />
+      )
+    }
+
+    <div class={variant === 'bar' ? 'lg:col-span-1' : ''}>
+      <label class="mb-1.5 block text-xs font-medium text-muted">{t.booking.promoCode}</label>
+      <input
+        type="text"
+        name="promo"
+        placeholder={t.booking.promoPlaceholder}
+        class="w-full rounded-xl border border-surface bg-surface-light/50 px-3 py-2.5 text-sm text-ink outline-none transition focus:border-accent focus:bg-white"
+      />
+    </div>
+
+    {
+      variant === 'sidebar' && (
+        <div class="rounded-xl bg-surface-light px-4 py-3 text-sm">
+          <div class="flex items-center justify-between text-muted">
+            <span>{t.booking.estimatedTotal}</span>
+            <span data-nights-label class="text-xs font-medium text-primary" />
+          </div>
+          <p data-total-price class="mt-1 font-serif text-2xl font-semibold text-primary">
+            {(preselectedPrice ?? 460) * 2} zł
+          </p>
+        </div>
+      )
+    }
+
+    <div class={variant === 'bar' ? 'lg:col-span-2' : ''}>
+      <button
+        type="submit"
+        class="w-full rounded-full bg-accent px-5 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-accent-hover cursor-pointer"
+      >
+        {variant === 'sidebar' ? t.booking.reserveBtn : t.booking.checkBtn}
+      </button>
+    </div>
+  </form>
+
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-surface pt-3 text-[11px] text-muted">
+    <span class="inline-flex items-center gap-1.5">
+      <svg class="h-3.5 w-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+      {t.booking.secureNote}
+    </span>
+    <span class="text-muted/80">{t.booking.mockNotice}</span>
+  </div>
+</div>
+
+<script>
+  const formatISO = (d: Date) => d.toISOString().split('T')[0];
+
+  document.querySelectorAll<HTMLElement>('[data-halny-booking-widget]').forEach((root) => {
+    const form = root.querySelector<HTMLFormElement>('[data-booking-form]');
+    if (!form) return;
+
+    const lang = root.dataset.lang === 'en' ? 'en' : 'pl';
+    const fixedPrice = Number(root.dataset.fixedPrice || 0);
+    const checkInInput = form.querySelector<HTMLInputElement>('input[name="checkIn"]');
+    const checkOutInput = form.querySelector<HTMLInputElement>('input[name="checkOut"]');
+    const aptSelect = form.querySelector<HTMLSelectElement>('select[name="apartment"]');
+    const aptHidden = form.querySelector<HTMLInputElement>('input[name="apartment"]');
+    const promoInput = form.querySelector<HTMLInputElement>('input[name="promo"]');
+    const totalEl = root.querySelector<HTMLElement>('[data-total-price]');
+    const nightsEl = root.querySelector<HTMLElement>('[data-nights-label]');
+
+    const today = new Date();
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+    const inThreeDays = new Date(today);
+    inThreeDays.setDate(today.getDate() + 3);
+
+    if (checkInInput && !checkInInput.value) {
+      checkInInput.min = formatISO(today);
+      checkInInput.value = formatISO(tomorrow);
+    }
+    if (checkOutInput && !checkOutInput.value) {
+      checkOutInput.min = formatISO(tomorrow);
+      checkOutInput.value = formatISO(inThreeDays);
+    }
+
+    const computeStay = () => {
+      const start = checkInInput?.value ? new Date(checkInInput.value) : tomorrow;
+      const end = checkOutInput?.value ? new Date(checkOutInput.value) : inThreeDays;
+      let nights = Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+      if (nights < 1 || Number.isNaN(nights)) nights = 1;
+
+      const selectedOpt = aptSelect?.selectedOptions?.[0];
+      const baseRate = fixedPrice || Number(selectedOpt?.dataset.price || 460);
+      const promo = (promoInput?.value || '').trim().toUpperCase();
+      const discount = promo === 'HALNY10' ? 0.9 : 1;
+      const total = Math.round(baseRate * nights * discount);
+
+      const nightsWord =
+        lang === 'en'
+          ? nights === 1
+            ? 'night'
+            : 'nights'
+          : nights === 1
+            ? 'noc'
+            : nights < 5
+              ? 'noce'
+              : 'nocy';
+
+      if (nightsEl) nightsEl.textContent = `${nights} ${nightsWord}`;
+      if (totalEl) totalEl.textContent = `${total} zł${discount < 1 ? ' (-10%)' : ''}`;
+
+      return { nights, nightsWord, total, discount };
+    };
+
+    checkInInput?.addEventListener('change', () => {
+      if (checkInInput.value && checkOutInput && checkOutInput.value <= checkInInput.value) {
+        const nextDay = new Date(checkInInput.value);
+        nextDay.setDate(nextDay.getDate() + 1);
+        checkOutInput.value = formatISO(nextDay);
+      }
+      computeStay();
+    });
+    checkOutInput?.addEventListener('change', computeStay);
+    aptSelect?.addEventListener('change', computeStay);
+    promoInput?.addEventListener('input', computeStay);
+    computeStay();
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const { nights, nightsWord, total, discount } = computeStay();
+      const fd = new FormData(form);
+      const checkIn = String(fd.get('checkIn') || '');
+      const checkOut = String(fd.get('checkOut') || '');
+      const adults = String(fd.get('adults') || '2');
+      const children = String(fd.get('children') || '0');
+      const aptName =
+        aptHidden?.value ||
+        (aptSelect?.value === 'any'
+          ? lang === 'en'
+            ? 'Any available apartment'
+            : 'Dowolny dostępny apartament'
+          : aptSelect?.value || '');
+
+      const labels =
+        lang === 'en'
+          ? { dates: 'Dates', stay: 'Stay', guests: 'Guests', apt: 'Apartment', total: 'Estimated total' }
+          : { dates: 'Termin', stay: 'Pobyt', guests: 'Goście', apt: 'Apartament', total: 'Szacowana cena' };
+
+      const html = `
+        <div><span class="block text-[11px] text-muted">${labels.dates}</span><strong class="text-primary">${checkIn} → ${checkOut}</strong></div>
+        <div><span class="block text-[11px] text-muted">${labels.stay}</span><strong class="text-primary">${nights} ${nightsWord}</strong></div>
+        <div class="col-span-2"><span class="block text-[11px] text-muted">${labels.apt}</span><strong class="text-primary">${aptName}</strong></div>
+        <div><span class="block text-[11px] text-muted">${labels.guests}</span><strong class="text-primary">${adults} + ${children}</strong></div>
+        <div><span class="block text-[11px] text-muted">${labels.total}</span><strong class="text-accent">${total} zł${discount < 1 ? ' (-10%)' : ''}</strong></div>
+      `;
+
+      if (typeof (window as any).__openHalnyBookingModal === 'function') {
+        (window as any).__openHalnyBookingModal(html);
+      }
+    });
+  });
+</script>
